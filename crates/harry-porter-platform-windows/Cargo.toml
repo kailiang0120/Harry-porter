@@ -1,0 +1,12 @@
+[package]
+name = "harry-porter-platform-windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Windows listener discovery and process control for Harry Porter."
+
+[dependencies]
+harry-porter-core = { path = "../harry-porter-core" }
+netstat2 = "0.11.2"
+sysinfo = "0.39.6"

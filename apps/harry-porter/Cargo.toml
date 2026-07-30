@@ -1,0 +1,29 @@
+[package]
+name = "harry-porter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "A minimal native tray utility for finding and stopping development ports."
+build = "build.rs"
+
+[package.metadata.winresource]
+FileDescription = "Minimal development-port tray utility"
+OriginalFilename = "harry-porter.exe"
+ProductName = "Harry Porter"
+
+[dependencies]
+harry-porter-core = { path = "../../crates/harry-porter-core" }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tray-icon = { version = "0.24.1", default-features = false }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+
+[target.'cfg(windows)'.dependencies]
+harry-porter-platform-windows = { path = "../../crates/harry-porter-platform-windows" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+harry-porter-platform-macos = { path = "../../crates/harry-porter-platform-macos" }
+
+[build-dependencies]
+winresource = "0.1.31"

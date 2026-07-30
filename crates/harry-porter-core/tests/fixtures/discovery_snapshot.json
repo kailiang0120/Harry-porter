@@ -1,0 +1,77 @@
+{
+  "version": 7,
+  "capturedAtUnixMs": 1234,
+  "platform": "windows",
+  "scanOutcome": "partial",
+  "listeners": [
+    {
+      "id": "fixture-listener",
+      "endpoint": {
+        "protocol": "tcp",
+        "addressFamily": "ipv4",
+        "bindAddress": "127.0.0.1",
+        "port": 43123,
+        "state": "listening",
+        "owningPids": [42],
+        "networkExposed": false
+      },
+      "owner": {
+        "identity": {
+          "pid": 42,
+          "startTime": 123,
+          "platform": "windows"
+        },
+        "executablePath": "fixture-server.exe",
+        "displayName": "Fixture server",
+        "commandLine": "fixture-server --port <redacted>",
+        "workingDirectory": null,
+        "parentIdentity": null,
+        "ownerScope": "unknown",
+        "access": "partial",
+        "unavailableFields": ["working_directory"]
+      },
+      "ownerCandidates": [
+        {
+          "identity": {
+            "pid": 42,
+            "startTime": 123,
+            "platform": "windows"
+          },
+          "executablePath": "fixture-server.exe",
+          "displayName": "Fixture server",
+          "commandLine": "fixture-server --port <redacted>",
+          "workingDirectory": null,
+          "parentIdentity": null,
+          "ownerScope": "unknown",
+          "access": "partial",
+          "unavailableFields": ["working_directory"]
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "identity": {
+        "pid": 42,
+        "startTime": 123,
+        "platform": "windows"
+      },
+      "executablePath": "fixture-server.exe",
+      "displayName": "Fixture server",
+      "commandLine": "fixture-server --port <redacted>",
+      "workingDirectory": null,
+      "parentIdentity": null,
+      "ownerScope": "unknown",
+      "access": "partial",
+      "unavailableFields": ["working_directory"]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "partial_metadata",
+      "message": "Some details for this process were unavailable.",
+      "pid": 42,
+      "unavailableFields": ["working_directory"]
+    }
+  ]
+}

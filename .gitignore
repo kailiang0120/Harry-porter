@@ -1,0 +1,28 @@
+# Rust
+/target/
+**/target/
+
+# Ignore any stale local JavaScript dependencies left by pre-Rust checkouts.
+node_modules/
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local tooling and secrets
+*.log
+.env
+.env.*
+!.env.example
+
+# Local agent instructions and working plans
+/AGENTS.md
+/docs/CURRENT_PLAN.md
+/docs/INITIAL_PLAN.md
+/docs/REVIEWED_PLAN.md

@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/harry-porter",
+    "crates/harry-porter-core",
+    "crates/harry-porter-platform",
+    "crates/harry-porter-platform-windows",
+    "crates/harry-porter-platform-macos",
+]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/kailiang0120/Harry-porter"
+version = "0.1.0"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = 3
+panic = "abort"
+strip = "symbols"

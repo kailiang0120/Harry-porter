@@ -1,0 +1,10 @@
+[package]
+name = "harry-porter-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Shared platform adapter fakes for Harry Porter."
+
+[dependencies]
+harry-porter-core = { path = "../harry-porter-core" }

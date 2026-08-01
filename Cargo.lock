@@ -458,7 +458,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 
 [[package]]
 name = "harry-porter"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "harry-porter-core",
  "harry-porter-platform-macos",
@@ -466,13 +466,14 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "tray-icon",
+ "windows-sys 0.61.2",
  "winit",
  "winresource",
 ]
 
 [[package]]
 name = "harry-porter-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -481,14 +482,14 @@ dependencies = [
 
 [[package]]
 name = "harry-porter-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "harry-porter-core",
 ]
 
 [[package]]
 name = "harry-porter-platform-macos"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "harry-porter-core",
  "netstat2",
@@ -497,7 +498,7 @@ dependencies = [
 
 [[package]]
 name = "harry-porter-platform-windows"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "harry-porter-core",
  "netstat2",

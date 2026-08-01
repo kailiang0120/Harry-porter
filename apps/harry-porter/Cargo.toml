@@ -21,6 +21,7 @@ winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
 
 [target.'cfg(windows)'.dependencies]
 harry-porter-platform-windows = { path = "../../crates/harry-porter-platform-windows" }
+windows-sys = { version = "0.61.2", features = ["Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 harry-porter-platform-macos = { path = "../../crates/harry-porter-platform-macos" }

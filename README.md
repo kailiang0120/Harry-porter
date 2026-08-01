@@ -16,8 +16,9 @@ Created by **Kai Liang**.
 - reads structured listening TCP records from the operating system;
 - inspects only the unique processes that own those listeners;
 - groups ports as Development, Other/unknown, or System/protected;
-- hides system and infrastructure services by default without hiding uncertain
-  processes;
+- hides system/protected and uncertain “Other” ports by default behind separate
+  inspection toggles;
+- excludes Harry Porter's own process from the displayed listener list;
 - marks listeners that accept connections from other devices;
 - refreshes every ten seconds, on demand, and when the tray is clicked;
 - verifies PID, start time, endpoint ownership, user scope, and classification
@@ -71,20 +72,19 @@ under `target/package-v0.1.1/`.
 Click the tray icon with either mouse button to open the native menu. No normal
 application window is created.
 
-## Download v0.1.0
+## Download v0.1.1
 
-The first release is a portable, unsigned Windows x86_64 build:
+The latest release is a portable, unsigned Windows x86_64 build:
 
-- [Harry Porter v0.1.0](https://github.com/kailiang0120/Harry-porter/releases/tag/v0.1.0)
+- [Harry Porter v0.1.1](https://github.com/kailiang0120/Harry-porter/releases/tag/v0.1.1)
 
 Extract the ZIP and run `harry-porter.exe`. Compare the archive against the
 published SHA-256 checksum before running it. Windows may warn about the
-unsigned executable. macOS is not included in v0.1.0 because its native tray and
+unsigned executable. macOS is not included in v0.1.1 because its native tray and
 process-control path has not yet been verified on macOS hardware.
 
-For everyday use, see the [user manual](docs/USER-MANUAL.md). Starting with the
-next update, release ZIPs include that manual and do not include this
-contributor-facing README.
+For everyday use, see the [user manual](docs/USER-MANUAL.md). Release ZIPs
+include that manual and do not include this contributor-facing README.
 
 ## Verify
 
@@ -106,10 +106,11 @@ cancelled if the port owner, PID start marker, owner scope, or protection state
 changes.
 
 Windows does not provide a safe general SIGTERM equivalent for arbitrary
-external console servers. On Windows, “Stop server…” therefore opens an
-explicit force-stop warning directly. The initial click sends no signal; only
-the confirmation does. Harry Porter reports success only after rescanning the
-exact endpoint and observing that the port is no longer owned by that process.
+external console servers. Selecting a development server therefore opens a
+native **Confirm FORCE STOP** dialog on Windows. Choosing **No** sends no signal;
+choosing **Yes** revalidates the process and endpoint before acting. Harry Porter
+reports success only after rescanning the exact endpoint and observing that the
+port is no longer owned by that process.
 
 See the [threat model](docs/threat-model.md).
 

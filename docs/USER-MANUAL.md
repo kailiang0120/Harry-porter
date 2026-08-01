@@ -24,10 +24,13 @@ and its checksum matches.
 Click the Harry Porter tray icon with either mouse button. The menu refreshes
 when it opens and shows listening TCP ports grouped by confidence:
 
-- **Development**: Harry Porter found recognized development-runtime or command
-  evidence. These entries may offer **Stop server…**.
+- **Development servers**: Harry Porter groups ports owned by the same verified
+  development process into one direct stop action. When available, **Project**
+  is the process working-folder name and **Process** is the executable—not a
+  port opened by Harry Porter itself.
 - **Other / unknown**: The listener is visible, but there is not enough evidence
-  to safely call it a development server. Harry Porter will not stop it.
+  to safely call it a development server. These ports are hidden by default;
+  Harry Porter will show but not stop them when explicitly enabled.
 - **System / protected**: Operating-system services, infrastructure, databases,
   container tools, tunnels, permission-limited processes, and other-user
   processes. These are hidden by default and cannot be stopped through the
@@ -41,25 +44,28 @@ computer, depending on firewall and network settings.
 - Choose **Refresh** to scan immediately.
 - Choose **Pause monitoring** to stop timer-based scans. Manual and tray-click
   controls remain available.
+- Turn on **Show other / unknown ports** to inspect unclassified listeners.
 - Turn on **Show system and protected ports** when you need to inspect listeners
   hidden by the default filter.
 - Choose **Quit** to close Harry Porter.
 
 While monitoring is active, Harry Porter refreshes about every ten seconds.
+After a visibility or pause checkbox is changed, Harry Porter immediately
+reopens the refreshed tray menu so you can continue without clicking the tray
+icon again.
 
 ## Stop a development server
 
-1. Open the tray menu and choose **Stop server…** for a Development entry.
-2. Read the review carefully. Confirm that the process label and endpoint are
-   the server you intend to stop.
-3. On Windows, select the explicit force-stop confirmation only if you accept
-   that unsaved work may be lost.
-4. Wait for Harry Porter to rescan the endpoint and report what it observed.
+1. Open **Development servers** and select the process and ports you want to
+   stop.
+2. Read the native confirmation dialog. Choose **Yes** only if the process and
+   port are correct and you accept that unsaved work may be lost.
+3. Wait for Harry Porter to rescan the endpoint and report what it observed.
 
-Choosing **Stop server…** does not immediately terminate anything. Before the
-confirmed action, Harry Porter rechecks the exact protocol, address family,
-address, port, process ID, process start time, user scope, and safety
-classification. It cancels the action if that evidence changed.
+Opening the confirmation dialog does not terminate anything. Before a confirmed
+action, Harry Porter rechecks the exact protocol, address family, address, port,
+process ID, process start time, user scope, and safety classification. It
+cancels the action if that evidence changed.
 
 Windows does not provide a safe general graceful-stop signal for an arbitrary
 external console process. Harry Porter therefore shows the force-stop warning

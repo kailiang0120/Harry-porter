@@ -1,3 +1,4 @@
+use crate::confirmation_dialog;
 use crate::icon::harry_porter_icon;
 use crate::menu::{ListenerActionState, MenuAction, TrayMenu};
 use harry_porter_core::{
@@ -50,6 +51,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         snapshot: None,
         scan_in_flight: false,
         paused: false,
+        show_other: false,
         show_protected: false,
         action_states: HashMap::new(),
     };
@@ -66,6 +68,7 @@ struct HarryPorterApp {
     snapshot: Option<DiscoverySnapshot>,
     scan_in_flight: bool,
     paused: bool,
+    show_other: bool,
     show_protected: bool,
     action_states: HashMap<String, ListenerActionState>,
 }
@@ -110,12 +113,21 @@ impl HarryPorterApp {
 
     fn handle_menu_action(&mut self, event_loop: &ActiveEventLoop, action: MenuAction) {
         match action {
+            MenuAction::ToggleOther => {
+                self.show_other = !self.show_other;
+                if let Some(menu) = self.menu.as_ref() {
+                    menu.set_show_other(self.show_other);
+                }
+                self.render_menu();
+                self.reopen_tray_menu();
+            }
             MenuAction::ToggleProtected => {
                 self.show_protected = !self.show_protected;
                 if let Some(menu) = self.menu.as_ref() {
                     menu.set_show_protected(self.show_protected);
                 }
                 self.render_menu();
+                self.reopen_tray_menu();
             }
             MenuAction::TogglePaused => {
                 self.paused = !self.paused;
@@ -125,6 +137,7 @@ impl HarryPorterApp {
                 if !self.paused {
                     self.request_scan();
                 }
+                self.reopen_tray_menu();
             }
             MenuAction::Refresh => self.request_scan(),
             MenuAction::Quit => event_loop.exit(),
@@ -134,12 +147,7 @@ impl HarryPorterApp {
                     return;
                 };
                 match self.stops.preview_stop(snapshot, &listener_id) {
-                    Ok(confirmation) => {
-                        self.action_states.insert(
-                            listener_id,
-                            ListenerActionState::AwaitingConfirmation(confirmation),
-                        );
-                    }
+                    Ok(confirmation) => self.present_confirmation(listener_id, confirmation),
                     Err(error) => {
                         if let Some(menu) = self.menu.as_ref() {
                             menu.set_notice(error.user_message());
@@ -157,12 +165,7 @@ impl HarryPorterApp {
                 context,
             } => {
                 match self.stops.preview_force(context) {
-                    Ok(confirmation) => {
-                        self.action_states.insert(
-                            listener_id,
-                            ListenerActionState::AwaitingConfirmation(confirmation),
-                        );
-                    }
+                    Ok(confirmation) => self.present_confirmation(listener_id, confirmation),
                     Err(error) => {
                         if let Some(menu) = self.menu.as_ref() {
                             menu.set_notice(error.user_message());
@@ -176,30 +179,65 @@ impl HarryPorterApp {
                 self.render_menu();
             }
             MenuAction::Confirm { listener_id, token } => {
-                let progress = match token.kind() {
-                    harry_porter_core::TerminationKind::Graceful => {
-                        "Stopping and verifying the port…"
-                    }
-                    harry_porter_core::TerminationKind::Force => {
-                        "Force stopping and verifying the port…"
-                    }
-                };
-                self.action_states.insert(
-                    listener_id.clone(),
-                    ListenerActionState::Working(progress.to_owned()),
-                );
-                self.render_menu();
-                let stops = Arc::clone(&self.stops);
-                let proxy = self.proxy.clone();
-                thread::spawn(move || {
-                    let result = stops.confirm(token);
-                    let _ = proxy.send_event(UserEvent::StopFinished {
-                        listener_id,
-                        result,
-                    });
-                });
+                self.begin_confirmation(listener_id, token);
             }
         }
+    }
+
+    fn present_confirmation(
+        &mut self,
+        listener_id: String,
+        confirmation: harry_porter_core::StopConfirmation,
+    ) {
+        match confirmation_dialog::confirm_stop(&confirmation) {
+            Some(true) => self.begin_confirmation(listener_id, confirmation.token),
+            Some(false) => {
+                let message = "Stop cancelled. Nothing was terminated.";
+                if let Some(menu) = self.menu.as_ref() {
+                    menu.set_notice(message);
+                }
+                self.action_states.insert(
+                    listener_id,
+                    ListenerActionState::Message(message.to_owned()),
+                );
+                self.render_menu();
+            }
+            None => {
+                if let Some(menu) = self.menu.as_ref() {
+                    menu.set_notice("Stop review ready. Choose the same server again to confirm.");
+                }
+                self.action_states.insert(
+                    listener_id,
+                    ListenerActionState::AwaitingConfirmation(confirmation),
+                );
+                self.render_menu();
+            }
+        }
+    }
+
+    fn begin_confirmation(
+        &mut self,
+        listener_id: String,
+        token: harry_porter_core::ConfirmationToken,
+    ) {
+        let progress = match token.kind() {
+            harry_porter_core::TerminationKind::Graceful => "Stopping and verifying the port…",
+            harry_porter_core::TerminationKind::Force => "Force stopping and verifying the port…",
+        };
+        self.action_states.insert(
+            listener_id.clone(),
+            ListenerActionState::Working(progress.to_owned()),
+        );
+        self.render_menu();
+        let stops = Arc::clone(&self.stops);
+        let proxy = self.proxy.clone();
+        thread::spawn(move || {
+            let result = stops.confirm(token);
+            let _ = proxy.send_event(UserEvent::StopFinished {
+                listener_id,
+                result,
+            });
+        });
     }
 
     fn handle_stop_result(
@@ -237,6 +275,7 @@ impl HarryPorterApp {
 
     fn apply_snapshot(&mut self, snapshot: DiscoverySnapshot) {
         self.scan_in_flight = false;
+        let snapshot = without_process(snapshot, std::process::id());
         self.action_states.retain(|listener_id, _| {
             snapshot
                 .listeners
@@ -251,7 +290,12 @@ impl HarryPorterApp {
         let (Some(menu), Some(snapshot)) = (self.menu.as_mut(), self.snapshot.as_ref()) else {
             return;
         };
-        match menu.render(snapshot, self.show_protected, &self.action_states) {
+        match menu.render(
+            snapshot,
+            self.show_other,
+            self.show_protected,
+            &self.action_states,
+        ) {
             Ok(visible_count) => {
                 if let Some(tray) = self.tray.as_ref() {
                     let _ = tray.set_tooltip(Some(format!(
@@ -268,6 +312,23 @@ impl HarryPorterApp {
             }
         }
     }
+
+    fn reopen_tray_menu(&self) {
+        if let Some(tray) = self.tray.as_ref() {
+            tray.show_menu();
+        }
+    }
+}
+
+fn without_process(mut snapshot: DiscoverySnapshot, pid: u32) -> DiscoverySnapshot {
+    snapshot
+        .listeners
+        .retain(|listener| !listener.endpoint.owning_pids.contains(&pid));
+    snapshot
+        .processes
+        .retain(|process| process.identity.pid != pid);
+    snapshot.warnings.retain(|warning| warning.pid != Some(pid));
+    snapshot
 }
 
 impl ApplicationHandler<UserEvent> for HarryPorterApp {
@@ -405,5 +466,65 @@ impl ProcessController for UnsupportedPlatform {
     ) -> Result<harry_porter_core::ProcessSignalOutcome, harry_porter_core::ProcessControlError>
     {
         Err(harry_porter_core::ProcessControlError::Unsupported)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::without_process;
+    use harry_porter_core::{
+        DiscoverySnapshot, ListenerEndpoint, ListenerRecord, OwnerScope, Platform, ProcessAccess,
+        ProcessIdentity, ProcessMetadata, ScanOutcome,
+    };
+    use std::net::{IpAddr, Ipv4Addr};
+
+    fn process(pid: u32, name: &str) -> ProcessMetadata {
+        ProcessMetadata {
+            identity: ProcessIdentity::new(pid, Some(u64::from(pid)), Platform::Windows),
+            executable_path: None,
+            display_name: Some(name.to_owned()),
+            command_line: None,
+            working_directory: None,
+            parent_identity: None,
+            owner_scope: OwnerScope::CurrentUser,
+            access: ProcessAccess::Complete,
+            unavailable_fields: Vec::new(),
+        }
+    }
+
+    fn listener(port: u16, owner: &ProcessMetadata) -> ListenerRecord {
+        let endpoint = ListenerEndpoint::new(
+            IpAddr::V4(Ipv4Addr::LOCALHOST),
+            port,
+            vec![owner.identity.pid],
+        );
+        ListenerRecord {
+            id: endpoint.listener_id(Some(&owner.identity)),
+            endpoint,
+            owner: Some(owner.clone()),
+            owner_candidates: vec![owner.clone()],
+        }
+    }
+
+    #[test]
+    fn own_process_is_never_presented_as_a_listener() {
+        let own = process(42, "harry-porter.exe");
+        let other = process(77, "node.exe");
+        let snapshot = DiscoverySnapshot {
+            version: 1,
+            captured_at_unix_ms: 1,
+            platform: Platform::Windows,
+            scan_outcome: ScanOutcome::Complete,
+            listeners: vec![listener(43_123, &own), listener(43_124, &other)],
+            processes: vec![own, other],
+            warnings: Vec::new(),
+        };
+
+        let filtered = without_process(snapshot, 42);
+
+        assert_eq!(filtered.listeners.len(), 1);
+        assert_eq!(filtered.listeners[0].endpoint.port, 43_124);
+        assert_eq!(filtered.processes.len(), 1);
+        assert_eq!(filtered.processes[0].identity.pid, 77);
     }
 }

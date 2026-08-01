@@ -1,11 +1,15 @@
 # Harry Porter
 
+![Harry Porter connecting local development ports](docs/assets/harry-porter-banner.png)
+
 Harry Porter is a minimal, local-first system-tray utility that shows listening
 development ports and lets you stop their verified owning processes.
 
 It is Windows-first and written entirely in Rust. There is no application
 window, React frontend, webview, Node.js runtime, drive crawl, account, cloud
 service, telemetry, or local HTTP control server.
+
+Created by **Kai Liang**.
 
 ## What it does
 
@@ -25,6 +29,8 @@ service, telemetry, or local HTTP control server.
 Harry Porter does not scan Git projects or the `C:` drive. Filesystem crawling
 would add latency and privacy exposure without proving which projects are
 actually listening.
+
+![Harry Porter observes, verifies, and asks before stopping a server](docs/assets/safe-stop-workflow.png)
 
 ## Build and run
 
@@ -52,6 +58,16 @@ The Windows executable is:
 target/release/harry-porter.exe
 ```
 
+Create a Windows release archive:
+
+```powershell
+.\scripts\package-windows.ps1 -Version 0.1.1
+```
+
+The packager builds with the lockfile, places the user manual (not this README)
+in the archive, checks the ZIP contents, and writes `SHA256SUMS.txt` beside it
+under `target/package-v0.1.1/`.
+
 Click the tray icon with either mouse button to open the native menu. No normal
 application window is created.
 
@@ -65,6 +81,10 @@ Extract the ZIP and run `harry-porter.exe`. Compare the archive against the
 published SHA-256 checksum before running it. Windows may warn about the
 unsigned executable. macOS is not included in v0.1.0 because its native tray and
 process-control path has not yet been verified on macOS hardware.
+
+For everyday use, see the [user manual](docs/USER-MANUAL.md). Starting with the
+next update, release ZIPs include that manual and do not include this
+contributor-facing README.
 
 ## Verify
 
@@ -102,3 +122,5 @@ affiliation with any similarly named franchise.
 ## License
 
 Harry Porter is distributed under the Apache License 2.0.
+
+— **Kai Liang**

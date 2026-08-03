@@ -481,13 +481,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "harry-porter-platform"
-version = "0.1.1"
-dependencies = [
- "harry-porter-core",
-]
-
-[[package]]
 name = "harry-porter-platform-macos"
 version = "0.1.1"
 dependencies = [

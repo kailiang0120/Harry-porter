@@ -1,9 +1,3 @@
-//! macOS-native discovery and process-control adapters.
-//!
-//! The generic library is kept behind the platform contract while this spike
-//! measures which process fields need a future libproc fallback. No shell
-//! output is parsed here.
-
 use harry_porter_core::{
     ListenerEndpoint, ProcessControlError, ProcessController, ProcessInspectionBatch,
     ProcessInspectionError, ProcessInspector, ProcessMetadata, ProcessSignalOutcome,

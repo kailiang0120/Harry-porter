@@ -3,7 +3,6 @@ resolver = "2"
 members = [
     "apps/harry-porter",
     "crates/harry-porter-core",
-    "crates/harry-porter-platform",
     "crates/harry-porter-platform-windows",
     "crates/harry-porter-platform-macos",
 ]

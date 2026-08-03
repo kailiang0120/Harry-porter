@@ -14,7 +14,6 @@ pub fn harry_porter_icon() -> Result<Icon, BadIcon> {
         }
     }
 
-    // A high-contrast port-shaped "P" remains recognizable at tray size.
     fill_rect(&mut rgba, 8, 7, 4, 19, [247, 190, 95, 255]);
     fill_rect(&mut rgba, 11, 7, 10, 4, [247, 190, 95, 255]);
     fill_rect(&mut rgba, 19, 9, 4, 8, [247, 190, 95, 255]);

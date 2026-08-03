@@ -377,7 +377,6 @@ impl ApplicationHandler<UserEvent> for HarryPorterApp {
         _window_id: WindowId,
         _event: WindowEvent,
     ) {
-        // Harry Porter deliberately creates no application window.
     }
 }
 

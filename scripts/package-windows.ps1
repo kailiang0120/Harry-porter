@@ -58,11 +58,8 @@ if ($LASTEXITCODE -ne 0) {
     throw 'The package could not be inspected after creation.'
 }
 
-$developerReadmeEntry = $archiveEntries | Where-Object {
-    $_ -match '(^|/)README\.md$'
-}
-if ($developerReadmeEntry) {
-    throw 'The contributor README must not be included in the release ZIP.'
+if ($archiveEntries | Where-Object { $_ -match '(^|/)README\.md$' }) {
+    throw 'The repository README must not be included in the release ZIP.'
 }
 
 $expectedManualEntry = "$packageName/USER-MANUAL.md"

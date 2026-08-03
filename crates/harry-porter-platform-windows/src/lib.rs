@@ -1,10 +1,3 @@
-//! Windows-native discovery and process-control adapters.
-//!
-//! The netstat2 crate is used only for structured socket enumeration and the
-//! sysinfo crate is used only for process metadata. The rest of Harry Porter
-//! consumes normalized core traits, so either dependency can be replaced with
-//! a direct native fallback after the discovery spike measures its gaps.
-
 use harry_porter_core::{
     ListenerEndpoint, ProcessControlError, ProcessController, ProcessInspectionBatch,
     ProcessInspectionError, ProcessInspector, ProcessMetadata, ProcessSignalOutcome,
